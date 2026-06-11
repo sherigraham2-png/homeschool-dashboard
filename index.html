@@ -1,0 +1,1812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script type="module" src="/@vite/client"></script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Homeschool Dashboard</title>
+    <!-- Premium Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #D1DFE6; 
+            --card-bg: #ffffff; 
+            --primary: #3A697E;
+            --accent: #B36FB8; 
+            --text-dark: #333333; 
+            --text-light: #666666;
+            --border: #e2e8f0; 
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            --radius: 16px;
+        }
+        
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body { 
+            font-family: 'Inter', system-ui, -apple-system, sans-serif; 
+            background-color: var(--bg-color); 
+            color: var(--text-dark); 
+            padding: 0; 
+            transition: background-color 0.3s ease; 
+            display: flex; 
+            flex-direction: column; 
+            min-height: 100vh; 
+        }
+
+        /* Header Layout: Centered & Spacious */
+        .nav-header {
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            background: var(--primary); 
+            padding: 22px 15%; 
+            border-radius: 0 0 var(--radius) var(--radius);
+            margin-bottom: 30px; 
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); 
+            position: sticky; 
+            top: 0; 
+            z-index: 100;
+            color: white; 
+            transition: background 0.3s;
+        }
+        .header-left { flex: 1.5; text-align: left; }
+        .header-center { flex: 2; text-align: center; }
+        .header-right { flex: 2.5; display: flex; gap: 10px; justify-content: flex-end; align-items: center; flex-wrap: wrap; }
+
+        #display-date { 
+            font-weight: 800; 
+            text-transform: uppercase; 
+            font-size: 1rem; 
+            letter-spacing: 0.05em;
+            border-bottom: 2px solid rgba(255,255,255,0.45); 
+            display: inline-block; 
+            padding-bottom: 4px; 
+        }
+        #main-title { 
+            font-size: 1.9rem; 
+            font-weight: 800; 
+            margin: 0; 
+            color: white; 
+            letter-spacing: -0.025em;
+        }
+
+        .btn-header { 
+            background: var(--accent); 
+            color: white; 
+            border: none; 
+            padding: 9px 18px; 
+            border-radius: 10px; 
+            font-weight: 600; 
+            font-size: 0.85rem; 
+            cursor: pointer; 
+            transition: transform 0.15s ease, filter 0.15s ease; 
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); 
+        }
+        .btn-header:hover { 
+            filter: brightness(1.1); 
+            transform: translateY(-1px);
+        }
+        .btn-header:active {
+            transform: translateY(0);
+        }
+        .btn-header.today { background: white; color: #1e293b; }
+        .settings-icon { 
+            font-size: 1.6rem; 
+            cursor: pointer; 
+            margin-left: 14px; 
+            color: white; 
+            transition: transform 0.2s ease, opacity 0.2s ease; 
+            opacity: 0.9; 
+        }
+        .settings-icon:hover { 
+            transform: rotate(45deg); 
+            opacity: 1; 
+        }
+
+        footer { 
+            background: var(--primary); 
+            color: white; 
+            padding: 24px; 
+            text-align: center; 
+            font-size: 0.9rem; 
+            margin-top: auto; 
+            border-radius: var(--radius) var(--radius) 0 0; 
+            box-shadow: 0 -4px 10px rgba(0,0,0,0.05);
+        }
+        footer a { color: white; font-weight: 600; text-decoration: underline; }
+
+        /* Masonry Grid with Perfect Margins & Padding */
+        .content-wrap { padding: 0 15%; flex: 1; margin-bottom: 50px; }
+        #dashboard-grid { 
+            column-width: 380px; 
+            column-gap: 24px; 
+            width: 100%; 
+            max-width: 1600px; 
+            margin: 0 auto; 
+        }
+        
+        .card { 
+            background: var(--card-bg); 
+            border-radius: var(--radius); 
+            padding: 24px; 
+            box-shadow: var(--shadow); 
+            border: 1px solid var(--border); 
+            display: inline-block; 
+            width: 100%; 
+            margin-bottom: 24px; 
+            break-inside: avoid; 
+            transition: background-color 0.3s, color 0.3s, transform 0.2s; 
+        }
+        .card-header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 18px; 
+        }
+        
+        .editable-title { 
+            font-size: 1.15rem; 
+            font-weight: 700; 
+            border-bottom: 1px dashed currentColor; 
+            cursor: pointer; 
+            outline: none; 
+            display: inline-block; 
+            opacity: 0.9;
+            transition: opacity 0.15s;
+        }
+        .editable-title:focus {
+            border-bottom-style: solid;
+            opacity: 1;
+        }
+        
+        /* Buttons */
+        .btn-action { 
+            background: var(--primary); 
+            color: white; 
+            border: none; 
+            padding: 10px 16px; 
+            border-radius: 9px; 
+            cursor: pointer; 
+            font-weight: 600; 
+            font-size: 0.9rem; 
+            transition: 0.15s;
+        }
+        .btn-action:hover { filter: brightness(1.08); }
+        .btn-sm { padding: 5px 10px; font-size: 0.75rem; border-radius: 6px; }
+        .btn-secondary { background: var(--accent); }
+        .btn-danger { background: #e11d48; }
+        .btn-outline { background: transparent; border: 1px solid rgba(0,0,0,0.15); color: inherit; }
+        .btn-outline:hover { background: rgba(0,0,0,0.03); }
+
+        /* Unified Row Consistency & Adaptive Colors */
+        .list-item, .task-row, .link-item, .subject-header { 
+            display: flex !important; 
+            align-items: center !important; 
+            justify-content: space-between !important;
+            width: 100% !important; 
+            padding: 8px 0; 
+            border-bottom: 1px solid rgba(0,0,0,0.06);
+        }
+        .item-content-wrapper { display: flex; align-items: center; flex-grow: 1 !important; gap: 12px; }
+        .item-text, .link-item a, .subject-header span:first-child { flex-grow: 1 !important; cursor: pointer; font-size: 0.95rem; text-align: left; }
+        
+        input[type="checkbox"] { 
+            width: 18px; 
+            height: 18px; 
+            accent-color: var(--primary); 
+            cursor: pointer; 
+            flex-shrink: 0; 
+            border-radius: 4px;
+        }
+
+        /* Responsive delete styling */
+        .del-x { 
+            color: inherit !important; 
+            opacity: 0.45; 
+            cursor: pointer; 
+            font-weight: 400 !important; 
+            padding: 0 6px; 
+            font-size: 1.2rem; 
+            margin-left: auto !important; 
+            flex-shrink: 0; 
+            text-decoration: none !important; 
+            transition: opacity 0.15s, color 0.15s;
+        }
+        .del-x:hover { 
+            opacity: 1; 
+            color: #ef4444 !important; 
+        }
+
+        /* Beautiful Inputs */
+        input[type="text"], input[type="date"], input[type="url"], input[type="number"], textarea { 
+            width: 100%; 
+            padding: 9px 12px; 
+            border: 1px solid rgba(0,0,0,0.1); 
+            border-radius: 8px; 
+            background: rgba(255,255,255,0.6); 
+            color: inherit; 
+            font-size: 0.9rem; 
+            transition: 0.2s ease;
+        }
+        input[type="text"]:focus, input[type="date"]:focus, input[type="url"]:focus, input[type="number"]:focus, textarea:focus {
+            background: rgba(255,255,255,0.95);
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(58, 105, 126, 0.15);
+        }
+        ::placeholder { color: inherit; opacity: 0.55; }
+        
+        .add-row { display: flex; gap: 7px; margin-top: 14px; }
+        
+        /* Nested Planner Subjects */
+        .nested-subject { 
+            margin-bottom: 18px; 
+            padding: 14px; 
+            border: 1px solid rgba(0,0,0,0.06); 
+            border-radius: 12px; 
+            background: rgba(0,0,0,0.02); 
+        }
+        .subject-header { font-weight: 800 !important; border-bottom: 2px solid rgba(0,0,0,0.08) !important; padding-bottom: 6px !important; margin-bottom: 12px !important; }
+        .subject-header span:first-child { color: var(--primary); text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.05em; }
+        .nested-subject .task-row { padding-left: 12px; border-left: 2px solid rgba(0,0,0,0.04); margin-left: 4px; }
+
+        /* Meal Planner Design */
+        .meal-day-block { margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid rgba(0,0,0,0.08); }
+        .meal-day-label { font-weight: 800; font-size: 0.8rem; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; letter-spacing: 0.025em; }
+        .meal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+        /* Calculator Vibe */
+        .calc-display { 
+            background: #1e293b; 
+            color: #f8fafc; 
+            text-align: right; 
+            padding: 16px; 
+            font-size: 1.5rem; 
+            font-family: 'JetBrains Mono', monospace; 
+            border-radius: 10px; 
+            margin-bottom: 12px; 
+            min-height: 60px; 
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+        .btn-calc { padding: 14px 4px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; background: var(--primary); color: white; font-size: 1.1rem; transition: filter 0.15s; }
+        .btn-calc:hover { filter: brightness(1.1); }
+        .btn-calc.op { background: var(--accent); font-size: 1.5rem; }
+
+        /* Weather and Timer Components */
+        .weather-info, .timer-display { text-align: center; padding: 10px 0; }
+        .weather-temp, .timer-countdown { font-size: 2rem; font-weight: 700; font-family: 'Inter', sans-serif; letter-spacing: -0.025em; }
+        .timer-controls { display: flex; gap: 6px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+
+        /* Beautiful Dynamic Calendar Grid */
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; width: 100%; }
+        .day { 
+            padding: 8px 2px; 
+            border-radius: 6px; 
+            font-size: 0.8rem; 
+            cursor: pointer; 
+            border: 1px solid rgba(0,0,0,0.06); 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            min-height: 38px; 
+            transition: background-color 0.15s, color 0.15s;
+        }
+        .day:hover:not(.header) { background-color: rgba(0, 0, 0, 0.05); }
+        .day.active { background-color: var(--primary) !important; color: white !important; font-weight: 600; }
+        .day.today-highlight { border: 2px solid var(--accent); font-weight: 800; }
+        .day.header { font-weight: 700; border: none; cursor: default; }
+        .counter-box { margin-top: 18px; padding-top: 18px; border-top: 2px dashed var(--border); font-size: 0.85rem; }
+
+        /* Modals Structure */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(4px); justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: var(--card-bg); padding: 30px; border-radius: var(--radius); width: 95%; max-width: 750px; max-height: 90vh; overflow-y: auto; color: var(--text-dark); box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); }
+        .modal-content::-webkit-scrollbar { width: 8px; }
+        .modal-content::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 10px; }
+        
+        .settings-section { margin-bottom: 35px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+        .settings-section h3 { margin-bottom: 15px; font-weight: 700; }
+        
+        .widget-manage-card { padding: 16px; background: rgba(0,0,0,0.02); border-radius: 12px; margin-bottom: 12px; border: 1px solid var(--border); }
+        .manage-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-bottom: 1px solid rgba(0,0,0,0.05); padding-bottom: 8px; }
+        .manage-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; align-items: flex-start; }
+        .palette { display: flex; gap: 5px; margin-top: 6px; flex-wrap: wrap; }
+        .swatch { width: 24px; height: 24px; border-radius: 6px; cursor: pointer; border: 1px solid rgba(0,0,0,0.15); transition: transform 0.15s; }
+        .swatch:hover { transform: scale(1.15); }
+        
+        .danger-zone { background: #fef2f2; border: 2px solid #fee2e2; padding: 25px; border-radius: 14px; margin-top: 20px; }
+        .danger-zone h3 { color: #991b1b !important; border-bottom: 1px solid #fee2e2; margin-bottom: 15px; }
+
+        /* Scrollable List styling */
+        .scrollable-list { max-height: 400px; overflow-y: auto; padding-right: 5px; margin-bottom: 12px; }
+        .scrollable-list::-webkit-scrollbar { width: 6px; }
+        .scrollable-list::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.08); border-radius: 10px; }
+
+        /* Adaptive Dark Cards Styling - Masterful Touch! */
+        .card.dark-card {
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+        .card.dark-card .list-item, 
+        .card.dark-card .task-row, 
+        .card.dark-card .link-item, 
+        .card.dark-card .subject-header {
+            border-color: rgba(255, 255, 255, 0.12) !important;
+        }
+        .card.dark-card input, 
+        .card.dark-card textarea {
+            background: rgba(0, 0, 0, 0.2) !important;
+            border-color: rgba(255, 255, 255, 0.15) !important;
+        }
+        .card.dark-card input:focus, 
+        .card.dark-card textarea:focus {
+            background: rgba(0, 0, 0, 0.35) !important;
+            border-color: rgba(255, 255, 255, 0.3) !important;
+            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.1);
+        }
+        .card.dark-card .nested-subject {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+        .card.dark-card .btn-outline {
+            border-color: rgba(255, 255, 255, 0.25);
+        }
+        .card.dark-card .btn-outline:hover {
+            background: rgba(255,255,255,0.08);
+        }
+        .card.dark-card .meal-day-block {
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        /* Screen Breakpoints */
+        @media (max-width: 1200px) {
+            .nav-header { padding: 20px 5%; }
+            .content-wrap { padding: 0 5%; }
+        }
+        @media (max-width: 900px) {
+            .nav-header { flex-direction: column; text-align: center; gap: 15px; padding: 20px 15px; height: auto; }
+            .content-wrap { padding: 0 15px; }
+            .header-left, .header-center, .header-right { flex: none; width: 100%; justify-content: center; text-align: center; }
+            .header-right { flex-wrap: wrap; }
+            #dashboard-grid { column-count: 1; }
+        }
+    </style>
+<script src="/_aistudio-iframe.js"></script></head>
+<body>
+
+    <div class="nav-header">
+        <div class="header-left"><p id="display-date">LOADING...</p></div>
+        <div class="header-center"><h1 id="main-title">Homeschool Dashboard</h1></div>
+        <div class="header-right">
+            <div style="position: relative;">
+                <button class="btn-header" onclick="document.getElementById('header-date-jump').showPicker()">📅 Jump</button>
+                <input type="date" id="header-date-jump" style="position: absolute; opacity: 0; width: 0; height: 0; top: 0; left: 0;" onchange="handleHeaderJump(this)">
+            </div>
+            <button class="btn-header" onclick="changeDate(-1)">◀ PREV</button>
+            <button class="btn-header today" onclick="goToday()">Today</button>
+            <button class="btn-header" onclick="changeDate(1)">NEXT ▶</button>
+            <button class="btn-header" onclick="toggleModal('add-widget-modal')">+ Widget</button>
+            <span class="settings-icon" onclick="toggleModal('settings-modal')">⚙️</span>
+        </div>
+    </div>
+
+    <div class="content-wrap">
+        <div id="dashboard-grid"></div>
+    </div>
+
+    <footer>
+        Made with 💗 by Sheri Graham. Copyright © Sheri Graham. <a href="https://www.SheriGraham.com" target="_blank" rel="noopener noreferrer">www.SheriGraham.com</a>
+    </footer>
+
+    <!-- Modals -->
+    <div id="add-widget-modal" class="modal" onclick="if(event.target==this) toggleModal('add-widget-modal')">
+        <div class="modal-content">
+            <h2 style="margin-bottom: 20px;">Add New Widget</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;">
+                <button class="btn-action" onclick="createWidget('nested-planner')">Nested Lesson Planner</button>
+                <button class="btn-action" onclick="createWidget('productive-free-time')">Productive Free Time</button>
+                <button class="btn-action" onclick="createWidget('calculator')">Calculator</button>
+                <button class="btn-action" onclick="createWidget('scratchpad')">Scratchpad (Persistent)</button>
+                <button class="btn-action" onclick="createWidget('time-weather')">Time & Weather</button>
+                <button class="btn-action" onclick="createWidget('session-timer')">School Session Timer</button>
+                <button class="btn-action" onclick="createWidget('meal-planner')">Weekly Meal Planner</button>
+                <button class="btn-action" onclick="createWidget('curriculum')">Curriculum Tracker</button>
+                <button class="btn-action" onclick="createWidget('quick-links')">Quick Links</button>
+                <button class="btn-action" onclick="createWidget('attendance')">Attendance Calendar</button>
+                <button class="btn-action" onclick="createWidget('checklist-daily')">Daily Lesson Plan</button>
+                <button class="btn-action" onclick="createWidget('checklist-master')">Morning Basket</button>
+                <button class="btn-action" onclick="createWidget('checklist-static')">Custom Persistent List</button>
+                <button class="btn-action" onclick="createWidget('read-aloud')">Read-Aloud Tracker</button>
+                <button class="btn-action" onclick="createWidget('journal')">Daily Journal</button>
+                <button class="btn-action" onclick="createWidget('gcal')">Google Calendar Feed</button>
+                <button class="btn-danger btn-action" style="grid-column: span 2; margin-top: 10px;" onclick="toggleModal('add-widget-modal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="settings-modal" class="modal" onclick="if(event.target==this) toggleModal('settings-modal')">
+        <div class="modal-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; border-bottom: 2px solid var(--border); padding-bottom: 12px;">
+                <h2 style="margin:0;">Settings & Reports</h2>
+                <button class="btn-action" onclick="saveSettings()">Save & Close</button>
+            </div>
+            
+            <div class="settings-section">
+                <h3>General Branding</h3>
+                <input type="text" id="set-main-title" placeholder="Homeschool Dashboard" style="margin-bottom: 15px;"><br>
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px;">
+                    <div><label style="font-size: 0.75rem; font-weight: 600; display:block; margin-bottom:6px;">Primary Color</label><input type="color" id="set-color-primary" style="height: 42px; padding: 4px; border-radius: 6px;"></div>
+                    <div><label style="font-size: 0.75rem; font-weight: 600; display:block; margin-bottom:6px;">Secondary Color</label><input type="color" id="set-color-secondary" style="height: 42px; padding: 4px; border-radius: 6px;"></div>
+                    <div><label style="font-size: 0.75rem; font-weight: 600; display:block; margin-bottom:6px;">Background Color</label><input type="color" id="set-color-bg" style="height: 42px; padding: 4px; border-radius: 6px;"></div>
+                </div>
+                <div style="margin-top:15px;"><button class="btn-action btn-sm btn-outline" style="width:100%;" onclick="resetDefaultColors()">Load Default Colors</button></div>
+                <br><label style="font-size: 0.8rem; font-weight: 600; display:block; margin-bottom:6px;">GCal Embed URL</label><input type="text" id="set-gcal">
+            </div>
+            
+            <div class="settings-section" style="background: rgba(0,0,0,0.02); padding: 20px; border-radius: 12px; border: 1px solid var(--border);">
+                <h3>Download App & Backups</h3>
+                <div style="display: flex; flex-direction: column; gap: 15px;">
+                    <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+                        <button class="btn-action btn-lg btn-secondary" style="flex:1; min-width:200px;" onclick="exportFullBackup()">💾 Export Full JSON Backup</button>
+                        <button class="btn-action btn-lg btn-outline" style="background: white; flex:1; min-width:200px;" onclick="document.getElementById('importFile').click()">📂 Import JSON File</button>
+                        <input type="file" id="importFile" hidden onchange="importFullBackup(event)">
+                    </div>
+                    <div style="border-top: 1px dashed var(--border); padding-top: 15px; margin-top: 5px;">
+                        <button class="btn-action btn-lg" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; background: var(--primary); color: white;" onclick="downloadHtmlFile()">
+                            📥 Download Self-Contained App (.html)
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="settings-section">
+                <h3>Selective Text Export</h3>
+                <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                    <button class="btn-action btn-sm btn-outline" onclick="toggleAllExports(true)">Check All</button>
+                    <button class="btn-action btn-sm btn-outline" onclick="toggleAllExports(false)">Clear All</button>
+                </div>
+                <div id="export-selector-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap:8px; font-size:0.8rem; background:rgba(0,0,0,0.02); padding:15px; border-radius:10px; margin-bottom: 15px;"></div>
+                <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                    <div>
+                        <label style="font-size:0.75rem; font-weight:600; display:block; margin-bottom:4px;">Start Date</label>
+                        <input type="date" id="export-start" style="width: auto;">
+                    </div>
+                    <div>
+                        <label style="font-size:0.75rem; font-weight:600; display:block; margin-bottom:4px;">End Date</label>
+                        <input type="date" id="export-end" style="width: auto;">
+                    </div>
+                    <button class="btn-action" style="align-self: flex-end; padding: 10px 20px; margin-top: 4px;" onclick="exportTextReport()">Download Report</button>
+                </div>
+            </div>
+            
+            <div class="settings-section">
+                <h3>Manage Active Widgets</h3>
+                <div id="settings-widget-list"></div>
+            </div>
+            
+            <button class="btn-action" style="width: 100%; margin-bottom: 25px;" onclick="saveSettings()">Save & Close</button>
+            
+            <div class="danger-zone">
+                <h3>Danger Zone</h3>
+                <p style="font-size: 0.8rem; margin-bottom: 15px;">Deleting all data is permanent and cannot be undone.</p>
+                <button class="btn-danger btn-action" style="width: 100%;" onclick="nuclearReset()">Reset & Delete All Data</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="confirm-modal" class="modal" style="z-index: 10001;">
+        <div class="modal-content" style="max-width: 420px; text-align: center; padding: 25px;">
+            <h3 style="margin-top: 0; margin-bottom: 12px; font-weight: 700;">Confirm Action</h3>
+            <p id="confirm-message" style="font-size: 0.95rem; margin-bottom: 24px; line-height: 1.5; color: var(--text-dark);"></p>
+            <div style="display: flex; gap: 12px; justify-content: center;">
+                <button id="confirm-btn-cancel" class="btn-action btn-outline" style="min-width: 100px; padding: 8px 16px;">Cancel</button>
+                <button id="confirm-btn-yes" class="btn-action btn-danger" style="min-width: 100px; padding: 8px 16px;">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="alert-modal" class="modal" style="z-index: 10002;">
+        <div class="modal-content" style="max-width: 400px; text-align: center; padding: 25px;">
+            <h3 style="margin-top: 0; margin-bottom: 12px; font-weight: 700;">Alert</h3>
+            <p id="alert-message" style="font-size: 0.95rem; margin-bottom: 24px; line-height: 1.5; color: var(--text-dark);"></p>
+            <button id="alert-btn-ok" class="btn-action" style="min-width: 100px; padding: 8px 16px;">OK</button>
+        </div>
+    </div>
+
+    <script>
+        const DB_NAME = 'HomeschoolDB_vFinal';
+        const DB_VERSION = 1;
+        
+        function showConfirm(message) {
+            return new Promise((resolve) => {
+                const modal = document.getElementById('confirm-modal');
+                const msgEl = document.getElementById('confirm-message');
+                const btnCancel = document.getElementById('confirm-btn-cancel');
+                const btnYes = document.getElementById('confirm-btn-yes');
+                
+                msgEl.innerText = message;
+                modal.style.display = 'flex';
+                
+                function cleanup(value) {
+                    modal.style.display = 'none';
+                    btnCancel.onclick = null;
+                    btnYes.onclick = null;
+                    resolve(value);
+                }
+                
+                btnCancel.onclick = () => cleanup(false);
+                btnYes.onclick = () => cleanup(true);
+            });
+        }
+
+        function showAlert(message) {
+            return new Promise((resolve) => {
+                const modal = document.getElementById('alert-modal');
+                const msgEl = document.getElementById('alert-message');
+                const btnOk = document.getElementById('alert-btn-ok');
+                
+                msgEl.innerText = message;
+                modal.style.display = 'flex';
+                
+                btnOk.onclick = () => {
+                    modal.style.display = 'none';
+                    btnOk.onclick = null;
+                    resolve();
+                };
+            });
+        }
+
+        let db, widgetList = [], activeDate = new Date(), calViewDate = new Date(), timers = {};
+        const colorPresets = ['#ffffff', '#f8f9fa', '#e3f2fd', '#e8f5e9', '#f3e5f5', '#fff3e0', '#ffebee', '#f1f8e9', '#e0f2f1', '#eceff1'];
+        let alarmAudio = null;
+
+        const FREE_TIME_ORIGINAL = [
+            "ride bikes", "roller skate", "play basketball / shoot baskets", "play board games", "make a tent out of blankets", "squirt with hoses", "run through the sprinkler", "jump rope", "read books", "blow bubbles", "make homemade play dough", "play with play dough", "press flowers", "do crafts with pressed flowers", "write a letter to a relative, friend or pen pal", "clean bedroom", "vacuum living room", "clean bathroom", "make a craft", "draw", "color", "paint", "pull weeds", "watch a movie", "write stories", "use binoculars", "use magnifying glass", "use microscope", "bird watching", "write a play", "act out a play", "invent circus acts", "perform a circus", "play card games", "make art on the front walkway with sidewalk chalk", "play catch", "play baseball", "collect rocks", "collect leaves", "collect feathers", "play Frisbee", "make Frisbee’s out of old plastic lids; decorate with markers", "dust the house", "brush the pet", "write “thank you” cards", "read a magazine", "play dress-up", "play Cowboys", "pick vegetables", "play outside with the pet", "build a fort in your rooms", "build a fort in the backyard", "do a jigsaw puzzle", "play on the Geo Safari", "play on the computer", "listen to a story or book on tape", "do extra schoolwork to get ahead", "do brain teasers (crosswords, word searches, hidden pictures, mazes, etc.)", "cook", "prepare lunch", "surprise a neighbor with a good deed", "play store", "prepare a “restaurant” lunch with menus", "hold a tea party", "have a Teddy bear picnic", "play with toy cars", "play dolls", "play house", "chase butterflies", "collect caterpillars and bugs", "plant a garden patch or a pot of flowers", "collect seeds", "hunt for four-leaf clovers", "learn magic tricks", "put on a magic show", "plant a container garden", "sprout seeds or beans", "make sock puppets", "put on a puppet show", "make Christmas presents", "make homemade wrapping paper", "make homemade gift cards", "make picture frames from twigs glued onto sturdy cardboard", "crochet or knit", "make doll clothes", "sew buttons in designs onto old shirts", "run relay races", "make bookmarks", "take a quiet rest time", "take a shower or bath", "bathe a pet", "feed the birds or squirrels", "watch the clouds", "organize a dresser drawer", "clean under the bed", "empty the dishwasher", "vacuum under the couch cushions; keep any change found", "write these ideas onto pieces of paper; pick out one or two to do", "whittle", "whittle bars of soap", "practice musical instruments", "perform a family concert", "teach yourself to play a musical instrument (recorder, harmonica, guitar)", "fold laundry", "sweep kitchen or bathroom floors", "sweep front walkway", "sweep or spray back patio", "sweep or spray driveway", "wash car", "vacuum car", "vacuum or dust window blinds", "clean bathroom mirrors", "clean sliding glass doors", "clean inside of car windows", "wash bicycles", "clean garage", "play in the sandbox", "build a sandcastle", "work with clay", "copy your favorite book illustration", "design your own game", "build with blocks or Legos", "create a Design Box for craft supplies (copper wire, string, odds-and-ends of things destined for the garbage, pom-poms, thread, yarn, etc.)", "plan a neighborhood or family Olympics", "have a marble tournament", "paint a picture with lemon juice on white paper and hang it in a sunny window and see what happens in a few days", "finger paint with pudding", "make dessert", "make dinner", "give your pet a party", "paint the sidewalk with water", "start a journal of summer fun", "start a nature diary", "have a read-a-thon with a friend or sibling", "have a neighborhood bike wash", "play flashlight tag", "play Kick the Can", "check out a science book and try some experiments", "make up a story", "arrange photo albums", "find bugs and start a collection", "do some stargazing", "decorate bikes or wagons and have a neighborhood parade", "catch butterflies and then let them go", "play hide-and-seek", "create a symphony with bottles and pans and rubber bands", "listen to the birds sing", "try to imitate bird calls", "read a story to a younger child", "find shapes in the clouds", "string dry noodles or O-shaped cereals into a necklace", "glue noodles into a design on paper", "play hopscotch", "play jacks", "make up a song", "make a teepee out of blankets", "write in your journal", "find an ant colony and spill some food and watch what happens", "play charades", "make up a story by drawing pictures", "draw a cartoon strip", "make a map of your bedroom, house or neighborhood", "call a friend", "cut pictures from old magazines and write a story", "make a collage using pictures cut from old magazines", "do a secret service for a neighbor", "plan a treasure hunt", "make a treasure map", "make up a “Bored List” of things to do", "plan a special activity for your family", "search your house for items made in other countries and then learn about those countries from the encyclopedia or online", "plan an imaginary trip to the moon", "plan an imaginary trip around the world; decide where you would want to go", "write a science-fiction story", "find a new pen pal", "make up a play using old clothes as costumes", "make up a game for practicing math facts", "have a Spelling Bee", "make up a game for practicing spelling", "surprise an elderly neighbor or relative by weeding his/her garden", "fingerpaint with shaving cream", "collect sticks and mud and build a bird’s nest", "write newspaper articles for a pretend newspaper", "put together a family newsletter", "write reviews of movies or plays or tv shows or concerts you see during the summer", "bake a cake", "bake a batch of cookies", "decorate a shoe box to hold your summer treasures", "make a hideout or clubhouse", "make paper airplanes", "have paper airplane races", "learn origami", "make an obstacle course in your backyard", "make friendship bracelets for your friends", "make a wind chime out of things headed for the garbage", "paint your face", "braid hair", "play tag", "make a sundial", "make food sculptures (from pretzels, gumdrops, string licorice, raisins, cream cheese, peanuts, peanut butter, etc.) and then eat it", "make a terrarium", "start a club", "take a nap outside on your lawn", "produce a talent show", "memorize a poem", "recite a memorized poem for your family", "read the newspaper", "write a Letter to the Editor about an article or issue in the newspaper"
+        ];
+
+        function openDB() {
+            return new Promise((res, rej) => {
+                const req = indexedDB.open(DB_NAME, DB_VERSION);
+                req.onupgradeneeded = (e) => {
+                    const d = e.target.result;
+                    d.createObjectStore('settings'); 
+                    d.createObjectStore('widgets'); 
+                    d.createObjectStore('data');
+                };
+                req.onsuccess = (e) => { db = e.target.result; res(db); };
+                req.onerror = (e) => rej(e.target.error);
+            });
+        }
+
+        async function dbGet(s, k) { 
+            return new Promise(res => { 
+                const t = db.transaction(s, 'readonly');
+                const store = t.objectStore(s);
+                const req = store.get(k); 
+                req.onsuccess = () => res(req.result); 
+                req.onerror = () => res(undefined);
+            }); 
+        }
+        
+        async function dbSet(s, k, v) { 
+            return new Promise(res => { 
+                const t = db.transaction(s, 'readwrite'); 
+                t.oncomplete = () => res(); 
+                t.objectStore(s).put(v, k); 
+            }); 
+        }
+        
+        function formatKey(y, m, d) { return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`; }
+
+        async function init() {
+            await openDB();
+            
+            // Seed defaults of never seeded before, which prevents blank initial screen but respects user deletion
+            widgetList = await dbGet('widgets', 'active_list');
+            const isSeeded = await dbGet('settings', 'seeded') === 'true';
+            if (!widgetList && !isSeeded) {
+                widgetList = [
+                    { id: 'w_planner', type: 'nested-planner', title: 'Lesson Planner', hidden: false, icon: '📚', bgColor: '#ffffff' },
+                    { id: 'w_daily', type: 'checklist-daily', title: 'Daily Lessons', hidden: false, icon: '✅', bgColor: '#ffffff' },
+                    { id: 'w_timer', type: 'session-timer', title: 'School Session Timer', hidden: false, icon: '⏰', bgColor: '#ffffff' },
+                    { id: 'w_weather', type: 'time-weather', title: 'Time & Weather', hidden: false, icon: '🌤️', bgColor: '#ffffff' }
+                ];
+                await dbSet('widgets', 'active_list', widgetList);
+                await dbSet('settings', 'seeded', 'true');
+            } else if (!widgetList) {
+                widgetList = [];
+            }
+            
+            await loadSettings();
+            
+            // Prepopulate start and end dates in reports
+            const firstOfMonth = new Date(activeDate.getFullYear(), activeDate.getMonth(), 1);
+            if (document.getElementById('export-start')) {
+                document.getElementById('export-start').value = formatKey(firstOfMonth.getFullYear(), firstOfMonth.getMonth(), firstOfMonth.getDate());
+            }
+            if (document.getElementById('export-end')) {
+                document.getElementById('export-end').value = formatKey(activeDate.getFullYear(), activeDate.getMonth(), activeDate.getDate());
+            }
+
+            setInterval(() => { updateClocks(); updateTimers(); }, 1000);
+            await goToday();
+        }
+
+        function calculateAttendanceCount(data, since) {
+            if (!since) return 0;
+            return Object.keys(data).filter(k => k.match(/^\d{4}-\d{2}-\d{2}$/) && k >= since && data[k]).length;
+        }
+        
+        async function updateCounterDate(wid, val) {
+            let d = await dbGet('data', wid) || {}; 
+            d.sinceDate = val;
+            await dbSet('data', wid, d); 
+            await refreshDashboard();
+        }
+        
+        function getWeatherEmoji(code) { 
+            if (code <= 1) return '☀️'; 
+            if (code <= 3) return '⛅'; 
+            if (code <= 48) return '🌫️'; 
+            if (code <= 67) return '🌧️'; 
+            if (code <= 77) return '❄️'; 
+            return '⛈️'; 
+        }
+        
+        function getWeatherDesc(code) { 
+            if (code === 0) return 'Clear'; 
+            if (code <= 3) return 'Partly Cloudy'; 
+            if (code <= 48) return 'Foggy'; 
+            if (code <= 67) return 'Raining'; 
+            if (code <= 77) return 'Snowing'; 
+            if (code <= 82) return 'Showers';
+            return 'Stormy';
+        }
+
+        function startTimer(wid) { 
+            if(!timers[wid]) timers[wid] = {seconds: 1200, running: false}; 
+            stopAlarm(); 
+            timers[wid].running = true; 
+        }
+        
+        function stopTimer(wid) { 
+            if(timers[wid]) timers[wid].running = false; 
+            stopAlarm(); 
+        }
+        
+        function resetTimer(wid, s) { 
+            if(!timers[wid]) timers[wid] = {seconds: s, running: false}; 
+            stopAlarm(); 
+            timers[wid].seconds = s; 
+            timers[wid].running = false; 
+            const el = document.getElementById(`timer-display-${wid}`); 
+            if(el) el.innerText = formatTime(s); 
+        }
+        
+        function setCustomTimer(wid) { 
+            const v = document.getElementById(`cust-min-${wid}`).value; 
+            if(v) resetTimer(wid, parseInt(v)*60); 
+        }
+        
+        function formatTime(s) { 
+            const m = Math.floor(s / 60); 
+            const sec = s % 60; 
+            return `${m}:${sec < 10 ? '0' : ''}${sec}`; 
+        }
+
+        function playPersistentAlarm() {
+            if (alarmAudio) return;
+            try {
+                const context = new (window.AudioContext || window.webkitAudioContext)();
+                const masterGain = context.createGain();
+                masterGain.connect(context.destination); 
+                masterGain.gain.value = 0.4;
+                alarmAudio = { 
+                    context, 
+                    masterGain, 
+                    interval: setInterval(() => {
+                        try {
+                            const osc = context.createOscillator(); 
+                            const g = context.createGain();
+                            osc.type = 'square'; 
+                            osc.frequency.setValueAtTime(880, context.currentTime);
+                            osc.frequency.exponentialRampToValueAtTime(440, context.currentTime + 0.1);
+                            osc.connect(g); 
+                            g.connect(masterGain);
+                            g.gain.setValueAtTime(0.5, context.currentTime); 
+                            g.gain.exponentialRampToValueAtTime(0.01, context.currentTime + 0.2);
+                            osc.start(); 
+                            osc.stop(context.currentTime + 0.2);
+                        } catch (err) {
+                            console.error("Audio beep error:", err);
+                        }
+                    }, 500)
+                };
+            } catch (e) {
+                console.error("Failed to play alarm sound:", e);
+            }
+        }
+        
+        function stopAlarm() { 
+            if (alarmAudio) { 
+                clearInterval(alarmAudio.interval); 
+                try {
+                    alarmAudio.context.close(); 
+                } catch (e) {
+                    console.error("Error closing AudioContext:", e);
+                }
+                alarmAudio = null; 
+            } 
+        }
+
+        function updateClocks() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            document.querySelectorAll('.clock-display').forEach(el => el.innerText = timeStr);
+        }
+
+        function updateTimers() {
+            Object.keys(timers).forEach(wid => {
+                if (timers[wid].running && timers[wid].seconds > 0) {
+                    timers[wid].seconds--;
+                    const el = document.getElementById(`timer-display-${wid}`);
+                    if (el) el.innerText = formatTime(timers[wid].seconds);
+                    if (timers[wid].seconds === 0) { 
+                        playPersistentAlarm(); 
+                        timers[wid].running = false; 
+                    }
+                }
+            });
+        }
+
+        async function refreshDashboard(rebuildLayout = false) {
+            const scrollPos = window.scrollY;
+            const grid = document.getElementById('dashboard-grid');
+            if (rebuildLayout || grid.children.length !== widgetList.filter(w => !w.hidden).length) {
+                grid.innerHTML = '';
+                for (let i = 0; i < widgetList.length; i++) {
+                    const w = widgetList[i]; 
+                    if (w.hidden) continue;
+                    
+                    const card = document.createElement('div'); 
+                    card.className = 'card'; 
+                    card.id = `card-${w.id}`;
+                    card.style.backgroundColor = w.bgColor || 'var(--card-bg)';
+                    
+                    // Masterful Luminance Contrast Calculations
+                    const hex = w.bgColor || '#ffffff';
+                    const r = parseInt(hex.slice(1,3), 16);
+                    const gv = parseInt(hex.slice(3,5), 16);
+                    const b = parseInt(hex.slice(5,7), 16);
+                    const luminance = ((r*299) + (gv*587) + (b*114)) / 1000;
+                    const isDark = luminance < 140;
+                    
+                    card.style.color = isDark ? '#ffffff' : 'var(--text-dark)';
+                    if (isDark) {
+                        card.classList.add('dark-card');
+                    } else {
+                        card.classList.remove('dark-card');
+                    }
+                    
+                    card.innerHTML = `
+                        <div class="card-header">
+                            <span class="editable-title" contenteditable="true" onblur="updateTitle('${w.id}', this)">
+                                ${w.icon ? w.icon + ' ' : ''}${w.title}
+                            </span>
+                            <div style="display:flex; gap:4px;">
+                                <button class="btn-action btn-sm btn-outline" onclick="moveWidget(${i}, -1)">◀</button>
+                                <button class="btn-action btn-sm btn-outline" onclick="moveWidget(${i}, 1)">▶</button>
+                            </div>
+                        </div>
+                        <div id="content-${w.id}"></div>
+                    `;
+                    grid.appendChild(card);
+                }
+            }
+            
+            for (let w of widgetList) { 
+                if (!w.hidden) await renderContent(w); 
+            }
+            
+            document.getElementById('display-date').innerText = activeDate.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }).toUpperCase();
+            renderSettingsWidgetList(); 
+            renderExportSelector();
+            window.scrollTo(0, scrollPos);
+        }
+
+        async function renderContent(w) {
+            const container = document.getElementById(`content-${w.id}`);
+            if (!container) return;
+            const dk = formatKey(activeDate.getFullYear(), activeDate.getMonth(), activeDate.getDate());
+            const data = await dbGet('data', w.id) || {};
+
+            if (w.type === 'attendance') {
+                container.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; margin-bottom:10px; font-size:0.8rem; align-items:center;">
+                        <button class="btn-action btn-sm btn-outline" onclick="navCal(-1, '${w.id}')">❮</button>
+                        <span id="label-${w.id}" style="font-weight:600"></span>
+                        <button class="btn-action btn-sm btn-outline" onclick="navCal(1, '${w.id}')">❯</button>
+                    </div>
+                    <div class="calendar-grid" id="grid-${w.id}"></div>
+                    <div class="counter-box">
+                        Total school days since <input type="date" style="width:130px; height:28px; padding:2px; font-size:0.7rem;" value="${data.sinceDate || ''}" onchange="updateCounterDate('${w.id}', this.value)">: 
+                        <strong style="color:var(--accent); font-size:1.05rem;">${calculateAttendanceCount(data, data.sinceDate)}</strong>
+                    </div>
+                `;
+                renderGrid(w.id, data);
+            }
+            else if (w.type === 'calculator') {
+                const cur = data.display || '0';
+                container.innerHTML = `
+                    <div class="calc-display">${cur}</div>
+                    <div class="calc-grid">
+                        ${['7','8','9','÷','4','5','6','×','1','2','3','-','0','.','=','+'].map(v => `
+                            <button class="btn-calc ${['÷','×','-','+','='].includes(v)?'op':''}" onclick="calcInput('${w.id}','${v}')">${v}</button>
+                        `).join('')}
+                        <button class="btn-calc" style="grid-column:span 4" onclick="calcInput('${w.id}','C')">Clear</button>
+                    </div>
+                `;
+            }
+            else if (w.type === 'scratchpad') { 
+                container.innerHTML = `<textarea rows="12" oninput="saveScratchpad('${w.id}', this.value)" placeholder="Persistent notes and reminders...">${data.text || ''}</textarea>`; 
+            }
+            else if (w.type === 'nested-planner') {
+                const subs = data.subjects || []; 
+                let h = `<div>`;
+                subs.forEach((sub, sIdx) => {
+                    const tasks = data[dk] ? (data[dk][sub.name] || []) : [];
+                    h += `
+                        <div class="nested-subject">
+                            <div class="subject-header">
+                                <span>${sub.name}</span>
+                                <span class="del-x" onclick="deleteNestedSub('${w.id}', ${sIdx})">×</span>
+                            </div>
+                            <div>
+                                ${tasks.map((t, tIdx) => `
+                                    <div class="task-row">
+                                        <div class="item-content-wrapper">
+                                            <input type="checkbox" ${t.checked ? 'checked' : ''} onchange="toggleNestedTask('${w.id}', '${sub.name}', ${tIdx})">
+                                            <span>${t.text}</span>
+                                        </div>
+                                        <span class="del-x" onclick="deleteNestedTask('${w.id}', '${sub.name}', ${tIdx})">×</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            <div class="add-row">
+                                <input type="text" id="t-in-${w.id}-${sIdx}" placeholder="Add class work info...">
+                                <button class="btn-action btn-sm" onclick="addNestedTask('${w.id}', '${sub.name}', ${sIdx})">+</button>
+                            </div>
+                        </div>
+                    `;
+                });
+                container.innerHTML = h + `</div><div class="add-row"><input type="text" id="s-in-${w.id}" placeholder="New Subject (e.g. Math, Science)..."><button class="btn-action btn-sm" onclick="addNestedSub('${w.id}')">+</button></div>`;
+            }
+            else if (w.type === 'meal-planner') {
+                const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+                let h = `<div>`;
+                days.forEach(day => {
+                    const m = data[day] || { b: '', l: '', d: '', s: '' };
+                    h += `
+                        <div class="meal-day-block">
+                            <div class="meal-day-label">${day}</div>
+                            <div class="meal-grid">
+                                <input type="text" placeholder="Breakfast" value="${m.b || ''}" onblur="saveMealFour('${w.id}','${day}','b',this.value)">
+                                <input type="text" placeholder="Lunch" value="${m.l || ''}" onblur="saveMealFour('${w.id}','${day}','l',this.value)">
+                                <input type="text" placeholder="Dinner" value="${m.d || ''}" onblur="saveMealFour('${w.id}','${day}','d',this.value)">
+                                <input type="text" placeholder="Snack" value="${m.s || ''}" onblur="saveMealFour('${w.id}','${day}','s',this.value)">
+                            </div>
+                        </div>
+                    `;
+                });
+                container.innerHTML = h + `</div>`;
+            }
+            else if (w.type === 'curriculum') {
+                const subs = data.subjects || []; 
+                let h = `<div>`;
+                subs.forEach((sub, sIdx) => { 
+                    h += `
+                        <div class="nested-subject">
+                            <div class="subject-header">
+                                <span>${sub.name}</span>
+                                <span class="del-x" onclick="deleteSub('${w.id}', ${sIdx})">×</span>
+                            </div>
+                            <div>
+                                ${(sub.items || []).map((it, iIdx) => `
+                                    <div class="task-row">
+                                        <span class="item-text">${it}</span>
+                                        <span class="del-x" onclick="deleteCurrItem('${w.id}', ${sIdx}, ${iIdx})">×</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            <div class="add-row">
+                                <input type="text" id="i-${w.id}-${sIdx}" placeholder="Add resource name...">
+                                <button class="btn-action btn-sm" onclick="addCurrItem('${w.id}', ${sIdx})">+</button>
+                            </div>
+                        </div>
+                    `; 
+                });
+                container.innerHTML = h + `</div><div class="add-row"><input type="text" id="s-${w.id}" placeholder="Subject name..."><button class="btn-action btn-sm" onclick="addSub('${w.id}')">+</button></div>`;
+            }
+            else if (w.type === 'quick-links') {
+                const links = data.links || [];
+                container.innerHTML = `
+                    <div id="links-${w.id}">
+                        ${links.map((l, idx) => `
+                            <div class="link-item">
+                                <a href="${l.url}" target="_blank" rel="noopener noreferrer">${l.name}</a>
+                                <span class="del-x" onclick="deleteLink('${w.id}', ${idx})">×</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="add-row" style="flex-direction:column; gap:5px;">
+                        <input type="text" id="ln-${w.id}" placeholder="Site Title">
+                        <input type="url" id="lu-${w.id}" placeholder="Web Address (URL)...">
+                        <button class="btn-action btn-sm" onclick="addLink('${w.id}')" style="width:100%;">Add Link</button>
+                    </div>
+                `;
+            }
+            else if (w.type === 'read-aloud') {
+                const bks = data.books || [];
+                let h = `<div class="meal-day-label" style="font-size:0.7rem; font-weight:bold; opacity:0.8; margin-bottom:8px;">Currently Reading</div>`;
+                bks.filter(b => !b.done).forEach(b => { 
+                    h += `
+                        <div class="list-item">
+                            <div class="item-content-wrapper">
+                                <input type="checkbox" onchange="toggleBook('${w.id}', ${bks.indexOf(b)})">
+                                <span>${b.text}</span>
+                            </div>
+                            <span class="del-x" onclick="deleteBook('${w.id}', ${bks.indexOf(b)})">×</span>
+                        </div>
+                    `; 
+                });
+                h += `<div class="meal-day-label" style="font-size:0.7rem; font-weight:bold; opacity:0.8; margin-top:20px; margin-bottom:8px;">Completed Books</div>`;
+                bks.filter(b => b.done).forEach(b => { 
+                    h += `
+                        <div class="list-item">
+                            <div class="item-content-wrapper" style="text-decoration: line-through; opacity: 0.65;">
+                                <input type="checkbox" checked onchange="toggleBook('${w.id}', ${bks.indexOf(b)})">
+                                <span>${b.text}</span>
+                            </div>
+                            <span class="del-x" onclick="deleteBook('${w.id}', ${bks.indexOf(b)})">×</span>
+                        </div>
+                    `; 
+                });
+                container.innerHTML = h + `<div class="add-row"><input type="text" id="in-${w.id}" placeholder="New book name..."><button class="btn-action btn-sm" onclick="addBook('${w.id}')">+</button></div>`;
+            }
+            else if (w.type === 'journal') { 
+                container.innerHTML = `<textarea rows="12" oninput="saveJournal('${w.id}', this.value)" placeholder="Write your daily journal entry or notes here...">${data[dk] || ''}</textarea>`; 
+            }
+            else if (w.type === 'productive-free-time' || w.type.startsWith('checklist')) {
+                let items = [];
+                if (w.type === 'checklist-daily') items = data[dk] || [];
+                else if (w.type === 'checklist-master') { 
+                    const m = data.master || []; 
+                    const c = data[dk] || []; 
+                    items = m.map(x => ({ text: x, checked: c.includes(x) })); 
+                }
+                else items = data.items || [];
+                
+                let isFreeTime = (w.type === 'productive-free-time');
+                let h = isFreeTime ? `<div class="scrollable-list">` : `<div>`;
+                
+                items.forEach((it, idx) => { 
+                    h += `
+                        <div class="list-item">
+                            <div class="item-content-wrapper">
+                                <input type="checkbox" ${it.checked ? 'checked' : ''} onchange="toggleList('${w.id}', ${idx})">
+                                <span style="${it.checked ? 'text-decoration: line-through; opacity: 0.65;' : ''}">${it.text}</span>
+                            </div>
+                            <span class="del-x" onclick="deleteListItem('${w.id}', ${idx})">×</span>
+                        </div>
+                    `; 
+                });
+                h += `</div>`;
+
+                let refillBtn = isFreeTime ? `
+                    <div style="margin-top:15px; padding-top:10px; border-top:1px solid var(--border);">
+                        <button class="btn-action btn-sm btn-outline" style="width:100%" onclick="refillFreeTime('${w.id}')">Reset to Original 208 Ideas</button>
+                    </div>
+                ` : '';
+                container.innerHTML = h + `<div class="add-row"><input type="text" id="in-${w.id}" placeholder="Add new task..."><button class="btn-action btn-sm" onclick="addToList('${w.id}')">+</button></div>` + refillBtn;
+            }
+            else if (w.type === 'time-weather') {
+                const loc = data.location || { city: '' };
+                const forecastStr = data.high !== undefined ? `
+                    <div style="font-size:0.75rem; font-weight:bold; color:var(--accent); margin-top:5px;">
+                        Forecast: ${data.desc} | ${Math.round(data.high)}° / ${Math.round(data.low)}°
+                    </div>
+                ` : '';
+                container.innerHTML = `
+                    <div class="weather-info">
+                        <div class="clock-display" style="font-family:'JetBrains Mono',monospace; font-size:1.3rem; margin-bottom:5px;">--:--:--</div>
+                        <div class="weather-icon" style="font-size:2.5rem; margin:5px 0;">${data.temp ? getWeatherEmoji(data.code) : '☁️'}</div>
+                        <div class="weather-temp">${data.temp ? Math.round(data.temp) + '°' : '--°'}</div>
+                        <p style="font-size:0.85rem; font-weight:600; opacity:0.85; margin-top:4px;">${loc.city || 'Set Location'}</p>
+                        ${forecastStr}
+                    </div>
+                    <div class="add-row" style="margin-top:15px;">
+                        <input type="text" id="loc-${w.id}" value="${loc.city}" placeholder="City name (e.g. Dallas)...">
+                        <button class="btn-action btn-sm" onclick="updateWeather('${w.id}')">Set</button>
+                    </div>
+                `;
+                
+                // Dynamic Silent Background Refresh of weather if data is older than 30 mins (1,800,000 ms)
+                if (loc.city && (!data.temp || !data.lastUpdated || (Date.now() - data.lastUpdated > 1800000))) {
+                    updateWeatherSilent(w.id, loc.city);
+                }
+            }
+            else if (w.type === 'session-timer') {
+                if (!timers[w.id]) timers[w.id] = { seconds: 1200, running: false };
+                container.innerHTML = `
+                    <div class="timer-display">
+                        <div class="timer-countdown" id="timer-display-${w.id}" style="font-family:'JetBrains Mono',monospace;">${formatTime(timers[w.id].seconds)}</div>
+                    </div>
+                    <div class="timer-controls">
+                        <button class="btn-action btn-sm" onclick="startTimer('${w.id}')">Start</button>
+                        <button class="btn-action btn-sm btn-secondary" onclick="stopTimer('${w.id}')">Stop</button>
+                        <button class="btn-action btn-sm btn-outline" onclick="resetTimer('${w.id}', 900)">15m</button>
+                        <button class="btn-action btn-sm btn-outline" onclick="resetTimer('${w.id}', 1800)">30m</button>
+                        <button class="btn-action btn-sm btn-outline" onclick="resetTimer('${w.id}', 2700)">45m</button>
+                    </div>
+                    <div class="add-row">
+                        <input type="number" id="cust-min-${w.id}" placeholder="Custom minutes...">
+                        <button class="btn-action btn-sm" onclick="setCustomTimer('${w.id}')">Set</button>
+                    </div>
+                `;
+            }
+            else if (w.type === 'gcal') {
+                const url = await dbGet('settings', 'gcal_url');
+                container.innerHTML = url ? `
+                    <iframe src="${url}" style="width:100%; height:450px; border:none; border-radius:12px; box-shadow:inset 0 2px 4px rgba(0,0,0,0.05);"></iframe>
+                ` : `
+                    <p style="padding:40px; text-align:center; color:grey; font-size:0.9rem;">
+                        Provide Google Calendar Embed HTML or public address URL in settings Cog!
+                    </p>
+                `;
+            }
+        }
+
+        async function refillFreeTime(wid) {
+            if(!await showConfirm("Restore list to original 208 ideas? This removes your custom edits.")) return;
+            let d = await dbGet('data', wid) || {};
+            d.items = FREE_TIME_ORIGINAL.map(text => ({ text, checked: false }));
+            await dbSet('data', wid, d);
+            refreshDashboard();
+        }
+
+        async function exportTextReport() {
+            const s = document.getElementById('export-start').value, e = document.getElementById('export-end').value;
+            if(!s || !e) { await showAlert("Please select start and end dates."); return; }
+            const ids = Array.from(document.querySelectorAll('.export-widget-opt:checked')).map(cb => cb.value);
+            if (ids.length === 0) { await showAlert("Please check at least one widget to export."); return; }
+            
+            let r = `HOMESCHOOL WORKSPACE REPORTS & OVERVIEWS\n`;
+            r += `Date Range: ${s} to ${e}\n`;
+            r += `Generated on: ${new Date().toLocaleString()}\n`;
+            r += `============================================================\n\n`;
+            
+            let attDates = [];
+            for(let wid of ids) {
+                const w = widgetList.find(x => x.id === wid);
+                if(w && w.type === 'attendance') {
+                    const d = await dbGet('data', wid); 
+                    if(d) {
+                        const matched = Object.keys(d).filter(k => d[k] && k >= s && k <= e).sort();
+                        attDates = [...new Set([...attDates, ...matched])];
+                    }
+                }
+            }
+            if(attDates.length > 0) r += `TOTAL ATTENDANCE DAYS HELD IN RANGE: ${attDates.length}\nDates: ${attDates.join(', ')}\n\n`;
+
+            const startDate = new Date(s + "T12:00:00");
+            const endDate = new Date(e + "T12:00:00");
+            
+            for(let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
+                const dk = formatKey(d.getFullYear(), d.getMonth(), d.getDate());
+                let hasD = false;
+                let dt = `DATE: ${d.toDateString()}\n------------------------------------------------------------\n`;
+                
+                for(let wid of ids) {
+                    const w = widgetList.find(x => x.id === wid);
+                    const data = await dbGet('data', wid); 
+                    if(!data) continue;
+                    
+                    if(w.type === 'journal' && data[dk]) { 
+                        dt += `[Journal: ${w.title}]\n${data[dk]}\n\n`; 
+                        hasD = true; 
+                    }
+                    else if(w.type === 'nested-planner' && data[dk]) {
+                        let inner = ""; 
+                        for(let sub in data[dk]) { 
+                            if(data[dk][sub] && data[dk][sub].length > 0) {
+                                inner += `  ${sub}:\n${data[dk][sub].map(t => (t.checked ? '    [x] ' : '    [ ] ') + t.text).join('\n')}\n`; 
+                            }
+                        }
+                        if(inner) { 
+                            dt += `[Planner: ${w.title}]\n${inner}\n`; 
+                            hasD = true; 
+                        }
+                    }
+                    else if(w.type === 'checklist-daily' && data[dk] && data[dk].length > 0) {
+                        dt += `[Tasks: ${w.title}]\n${data[dk].map(x => (x.checked ? '[x] ' : '[ ] ') + x.text).join('\n')}\n\n`; 
+                        hasD = true;
+                    }
+                    else if(w.type === 'checklist-master' && data[dk]) {
+                        let inner = (data.master || []).map(m => (data[dk].includes(m) ? '[x] ' : '[ ] ') + m).join('\n');
+                        if(inner) { 
+                            dt += `[Morning Checks: ${w.title}]\n${inner}\n\n`; 
+                            hasD = true; 
+                        }
+                    }
+                }
+                if(hasD) {
+                    r += dt + `\n`;
+                }
+            }
+            
+            let persistent = "";
+            for(let wid of ids) {
+                const w = widgetList.find(x => x.id === wid); 
+                const data = await dbGet('data', wid); 
+                if(!data) continue;
+                
+                if(w.type === 'scratchpad' && data.text) { 
+                    persistent += `[SCRATCHPAD LOGS: ${w.title}]\n${data.text}\n\n`; 
+                }
+                else if(w.type === 'curriculum' && data.subjects) {
+                    persistent += `[CURRICULUM INVENTORIES: ${w.title}]\n`; 
+                    data.subjects.forEach(sub => {
+                        persistent += ` - ${sub.name}: ${sub.items && sub.items.length > 0 ? sub.items.join(', ') : 'None'}\n`;
+                    }); 
+                    persistent += "\n";
+                }
+                else if(w.type === 'read-aloud' && data.books) {
+                    persistent += `[READING INVENTORIES: ${w.title}]\n`;
+                    persistent += ` Done: ${data.books.filter(b => b.done).map(b => b.text).join(', ') || 'None'}\n`;
+                    persistent += ` Current: ${data.books.filter(b => !b.done).map(b => b.text).join(', ') || 'None'}\n\n`;
+                }
+                else if((w.type === 'checklist-static' || w.type === 'productive-free-time') && data.items) { 
+                    persistent += `[LIST LOGS: ${w.title}]\n - ${data.items.map(x => (x.checked ? '[x] ' : '[ ] ') + x.text).join('\n - ') || 'None'}\n\n`; 
+                }
+                else if(w.type === 'meal-planner') {
+                    persistent += `[MEAL PLAN SCHEDULES: ${w.title}]\n`;
+                    ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach(dy => {
+                        const m = data[dy] || { b:'', l:'', d:'', s:'' }; 
+                        if(m.b||m.l||m.d||m.s) {
+                            persistent += `  ${dy}: Breakfast:${m.b || 'N/A'} | Lunch:${m.l || 'N/A'} | Dinner:${m.d || 'N/A'} | Snack:${m.s || 'N/A'}\n`;
+                        }
+                    }); 
+                    persistent += "\n";
+                }
+            }
+            if(persistent) {
+                r += `\nPERSISTENT INVENTORIES & SCHEDULERS\n============================================================\n` + persistent;
+            }
+            
+            const a = document.createElement('a'); 
+            a.href = URL.createObjectURL(new Blob([r], {type: 'text/plain;charset=utf-8'})); 
+            a.download = `homeschool_report_${s}_to_${e}.txt`; 
+            a.click();
+        }
+
+        async function createWidget(t) {
+            const titles = { 
+                scratchpad: 'Scratchpad', 
+                'meal-planner': 'Weekly Meal Planner', 
+                'session-timer': 'School Session Timer', 
+                'time-weather': 'Time & Weather', 
+                'nested-planner': 'Nested Lesson Planner', 
+                'curriculum': 'Curriculum Tracker', 
+                'quick-links': 'Quick Links', 
+                attendance: 'Attendance Calendar', 
+                'checklist-daily': 'Daily Lesson Plan', 
+                'checklist-master': 'Morning Basket', 
+                'checklist-static': 'Custom Persistent List', 
+                'read-aloud': 'Read-Aloud Tracker', 
+                journal: 'Daily Journal', 
+                gcal: 'Google Calendar Feed', 
+                'productive-free-time': 'Productive Free Time' 
+            };
+            const icons = {
+                scratchpad: '📝',
+                'meal-planner': '🍽️',
+                'session-timer': '⏰',
+                'time-weather': '🌤️',
+                'nested-planner': '📚',
+                'curriculum': '🎯',
+                'quick-links': '🔗',
+                attendance: '📅',
+                'checklist-daily': '✅',
+                'checklist-master': '🧺',
+                'checklist-static': '📁',
+                'read-aloud': '📖',
+                journal: '📝',
+                gcal: '🗓️',
+                'productive-free-time': '🎲'
+            };
+            const newId = 'w'+Date.now();
+            widgetList.push({ id: newId, type: t, title: titles[t], hidden: false, icon: icons[t] || '', bgColor: '#ffffff' });
+            
+            if(t === 'productive-free-time') {
+                let d = { items: FREE_TIME_ORIGINAL.map(text => ({ text, checked: false })) };
+                await dbSet('data', newId, d);
+            }
+
+            await dbSet('widgets', 'active_list', widgetList); 
+            toggleModal('add-widget-modal'); 
+            refreshDashboard(true);
+        }
+
+        function renderGrid(wid, data) {
+            const g = document.getElementById(`grid-${wid}`), l = document.getElementById(`label-${wid}`); 
+            if(!g || !l) return;
+            const y = calViewDate.getFullYear(), m = calViewDate.getMonth(); 
+            l.innerText = calViewDate.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+            g.innerHTML = ''; 
+            
+            const first = new Date(y, m, 1).getDay();
+            const last = new Date(y, m+1, 0).getDate();
+            const today = new Date();
+            
+            ['S','M','T','W','T','F','S'].forEach(h => g.innerHTML += `<div class="day header">${h}</div>`);
+            for(let i=0; i<first; i++) g.innerHTML += `<div class="day" style="visibility:hidden; border:none;"></div>`;
+            for(let d=1; d<=last; d++) { 
+                const k = formatKey(y, m, d); 
+                const isToday = today.getFullYear()===y && today.getMonth()===m && today.getDate()===d; 
+                g.innerHTML += `
+                    <div class="day ${data[k]?'active':''} ${isToday?'today-highlight':''}" onclick="toggleAtt('${wid}','${k}')">
+                        ${d}
+                    </div>
+                `; 
+            }
+        }
+        
+        async function updateWeather(wid) {
+            let input = document.getElementById(`loc-${wid}`).value; 
+            if (!input) return;
+            let city = input.split(',')[0].trim();
+            try {
+                const gRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=5&language=en&format=json`);
+                const geo = await gRes.json(); 
+                if (!geo.results) { await showAlert("City not found. Try another city nearby."); return; }
+                
+                const lat = geo.results[0].latitude, lon = geo.results[0].longitude;
+                const weatherRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true&daily=temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&timezone=auto`);
+                const wData = await weatherRes.json(); 
+                
+                let d = await dbGet('data', wid) || {};
+                d.location = { city: `${geo.results[0].name}${geo.results[0].admin1 ? ', ' + geo.results[0].admin1 : ''}` }; 
+                d.temp = wData.current_weather.temperature; 
+                d.code = wData.current_weather.weathercode;
+                d.high = wData.daily.temperature_2m_max[0]; 
+                d.low = wData.daily.temperature_2m_min[0];
+                d.desc = getWeatherDesc(d.code);
+                d.lastUpdated = Date.now();
+                
+                await dbSet('data', wid, d); 
+                refreshDashboard();
+            } catch (e) { 
+                await showAlert("Could not load weather. Check internet connection."); 
+            }
+        }
+
+        async function updateWeatherSilent(wid, cityInput) {
+            if (!cityInput) return;
+            let city = cityInput.split(',')[0].trim();
+            try {
+                const gRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=3&language=en&format=json`);
+                const geo = await gRes.json(); 
+                if (!geo.results) return;
+                
+                const lat = geo.results[0].latitude, lon = geo.results[0].longitude;
+                const weatherRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true&daily=temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&timezone=auto`);
+                const wData = await weatherRes.json(); 
+                
+                let d = await dbGet('data', wid) || {};
+                d.location = { city: `${geo.results[0].name}${geo.results[0].admin1 ? ', ' + geo.results[0].admin1 : ''}` }; 
+                d.temp = wData.current_weather.temperature; 
+                d.code = wData.current_weather.weathercode;
+                d.high = wData.daily.temperature_2m_max[0]; 
+                d.low = wData.daily.temperature_2m_min[0];
+                d.desc = getWeatherDesc(d.code);
+                d.lastUpdated = Date.now();
+                
+                await dbSet('data', wid, d);
+                
+                // Fast UI elements update to prevent typing lag or layout jumps
+                const container = document.getElementById(`content-${wid}`);
+                if (container) {
+                    const tempEl = container.querySelector('.weather-temp');
+                    if (tempEl) tempEl.innerText = Math.round(d.temp) + '°';
+                    const iconEl = container.querySelector('.weather-icon');
+                    if (iconEl) iconEl.innerText = getWeatherEmoji(d.code);
+                    const pEl = container.querySelector('p');
+                    if (pEl) pEl.innerText = d.location.city;
+                }
+            } catch (e) { 
+                console.error("Silent weather update failed:", e);
+            }
+        }
+
+        async function calcInput(wid, val) {
+            let d = await dbGet('data', wid) || { display: '0' };
+            if (val === 'C') {
+                d.display = '0';
+            }
+            else if (val === '=') { 
+                try { 
+                    let exp = d.display.replace(/×/g,'*').replace(/÷/g,'/'); 
+                    d.display = eval(exp).toString(); 
+                } catch(e) { 
+                    d.display = "Error"; 
+                } 
+            }
+            else { 
+                if (d.display === '0' || d.display === 'Error') {
+                    d.display = val; 
+                } else {
+                    d.display += val; 
+                }
+            }
+            await dbSet('data', wid, d); 
+            await refreshDashboard();
+        }
+
+        async function exportFullBackup() {
+            const b = { settings: {}, widgets: widgetList, data: {} };
+            for(let w of widgetList) { 
+                b.data[w.id] = await dbGet('data', w.id); 
+            }
+            const keys = ['main_title', 'accent_color_primary', 'accent_color_secondary', 'dashboard_bg_color', 'gcal_url'];
+            for(let k of keys) { 
+                b.settings[k] = await dbGet('settings', k); 
+            }
+            const a = document.createElement('a'); 
+            a.href = URL.createObjectURL(new Blob([JSON.stringify(b, null, 2)], {type: 'application/json'})); 
+            a.download = `homeschool_workspace_backup_${new Date().toISOString().slice(0, 10)}.json`; 
+            a.click();
+        }
+
+        async function downloadHtmlFile() {
+            try {
+                const res = await fetch(window.location.href);
+                const htmlText = await res.text();
+                const blob = new Blob([htmlText], { type: 'text/html' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'Homeschool_Dashboard.html';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            } catch (err) {
+                const htmlText = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+                const blob = new Blob([htmlText], { type: 'text/html' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'Homeschool_Dashboard.html';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }
+        }
+        
+        async function importFullBackup(e) {
+            const file = e.target.files[0]; 
+            if (!file) return;
+            const reader = new FileReader(); 
+            reader.onload = async (ev) => {
+                try {
+                    const i = JSON.parse(ev.target.result); 
+                    if (!await showConfirm("Are you sure you want to restore? This will overwrite all of your current workspace configuration permanently!")) return;
+                    
+                    // Clear old data safely
+                    if (db) db.close();
+                    const reqDel = indexedDB.deleteDatabase(DB_NAME);
+                    reqDel.onsuccess = async () => {
+                        await openDB();
+                        await dbSet('widgets', 'active_list', i.widgets); 
+                        for(let id in i.data) { 
+                            await dbSet('data', id, i.data[id]); 
+                        }
+                        if(i.settings) {
+                            for(let k in i.settings) { 
+                                await dbSet('settings', k, i.settings[k]); 
+                            }
+                        }
+                        await dbSet('settings', 'seeded', 'true');
+                        location.reload();
+                    };
+                    reqDel.onerror = async () => {
+                        await showAlert("Could not load backup. Please try to refresh first.");
+                    };
+                } catch (err) {
+                    await showAlert("Invalid JSON backup file structure!");
+                }
+            }; 
+            reader.readAsText(file);
+        }
+
+        async function goToday() { activeDate = new Date(); calViewDate = new Date(); await refreshDashboard(); }
+        async function changeDate(dir) { activeDate.setDate(activeDate.getDate() + dir); await refreshDashboard(); }
+        
+        function toggleModal(id) { 
+            const m = document.getElementById(id); 
+            m.style.display = (m.style.display==='flex'?'none':'flex'); 
+        }
+        
+        async function saveSettings() {
+            await dbSet('settings', 'main_title', document.getElementById('set-main-title').value);
+            await dbSet('settings', 'accent_color_primary', document.getElementById('set-color-primary').value);
+            await dbSet('settings', 'accent_color_secondary', document.getElementById('set-color-secondary').value);
+            await dbSet('settings', 'dashboard_bg_color', document.getElementById('set-color-bg').value);
+            await dbSet('settings', 'gcal_url', document.getElementById('set-gcal').value);
+            location.reload();
+        }
+        
+        async function loadSettings() {
+            const t = await dbGet('settings', 'main_title') || "Homeschool Dashboard";
+            const cp = await dbGet('settings', 'accent_color_primary') || "#3A697E";
+            const cs = await dbGet('settings', 'accent_color_secondary') || "#B36FB8";
+            const cb = await dbGet('settings', 'dashboard_bg_color') || "#D1DFE6";
+            const g = await dbGet('settings', 'gcal_url');
+            
+            document.getElementById('main-title').innerText = t; 
+            document.documentElement.style.setProperty('--primary', cp); 
+            document.documentElement.style.setProperty('--accent', cs); 
+            document.documentElement.style.setProperty('--bg-color', cb);
+            
+            if (document.getElementById('set-main-title')) document.getElementById('set-main-title').value = t;
+            if (document.getElementById('set-color-primary')) document.getElementById('set-color-primary').value = cp;
+            if (document.getElementById('set-color-secondary')) document.getElementById('set-color-secondary').value = cs;
+            if (document.getElementById('set-color-bg')) document.getElementById('set-color-bg').value = cb;
+            if (document.getElementById('set-gcal')) document.getElementById('set-gcal').value = g || '';
+        }
+
+        function renderSettingsWidgetList() { 
+            const c = document.getElementById('settings-widget-list'); 
+            if(!c) return; 
+            c.innerHTML = ''; 
+            widgetList.forEach((w, idx) => { 
+                const r = document.createElement('div'); 
+                r.className = 'widget-manage-card'; 
+                r.innerHTML = `
+                    <div class="manage-header">
+                        <strong>${w.title}</strong>
+                        <div>
+                            <label style="font-size:0.75rem; font-weight: 500; cursor:pointer">
+                                <input type="checkbox" ${!w.hidden?'checked':''} onchange="toggleWidgetVisibility(${idx})"> Visible
+                            </label> 
+                            <button class="btn-action btn-sm btn-danger" style="margin-left:14px" onclick="deleteWidgetFromSettings(${idx})">Delete</button>
+                        </div>
+                    </div>
+                    <div class="manage-body">
+                        <div class="prop-box">
+                            <label style="font-size:0.7rem; font-weight: 600;">Personalize Card Color</label>
+                            <div style="display:flex; align-items:center; gap:10px; margin-top:5px;">
+                                <input type="color" value="${w.bgColor || '#ffffff'}" onchange="updateWidgetColor(${idx}, this.value)" style="width:40px; height:34px; padding:2px; border-radius:6px; cursor:pointer;">
+                                <div class="palette">${colorPresets.map(hex => `
+                                    <div class="swatch" style="background:${hex}" onclick="updateWidgetColor(${idx}, '${hex}')"></div>
+                                `).join('')}</div>
+                            </div>
+                        </div>
+                    </div>
+                `; 
+                c.appendChild(r); 
+            }); 
+        }
+        
+        async function updateWidgetColor(idx, val) { 
+            widgetList[idx].bgColor = val; 
+            await dbSet('widgets', 'active_list', widgetList); 
+            await refreshDashboard(true); 
+        }
+        
+        async function toggleWidgetVisibility(idx) { 
+            widgetList[idx].hidden = !widgetList[idx].hidden; 
+            await dbSet('widgets', 'active_list', widgetList); 
+            await refreshDashboard(true); 
+        }
+        
+        async function deleteWidgetFromSettings(idx) { 
+            if(await showConfirm(`Are you sure you want to delete "${widgetList[idx].title}"? This will hide the widget and its configuration.`)) { 
+                widgetList.splice(idx, 1); 
+                await dbSet('widgets', 'active_list', widgetList); 
+                await refreshDashboard(true); 
+            } 
+        }
+        
+        function renderExportSelector() { 
+            const container = document.getElementById('export-selector-grid'); 
+            if(!container) return; 
+            container.innerHTML = ''; 
+            widgetList.forEach(w => { 
+                if (['time-weather','session-timer','gcal','calculator'].includes(w.type)) return; 
+                container.innerHTML += `
+                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                        <input type="checkbox" class="export-widget-opt" value="${w.id}" checked>
+                        <span>${w.title}</span>
+                    </label>
+                `; 
+            }); 
+        }
+        
+        function toggleAllExports(val) { document.querySelectorAll('.export-widget-opt').forEach(cb => cb.checked = val); }
+
+        async function nuclearReset() { 
+            if (await showConfirm("Delete ALL data and widgets? This is permanent.") && await showConfirm("Are you ABSOLUTELY sure? This deletes your full IndexedDB registry log.")) { 
+                if (db) db.close();
+                const req = indexedDB.deleteDatabase(DB_NAME); 
+                req.onsuccess = () => location.reload(); 
+                req.onerror = async () => { await showAlert("Failed to clear. Try refreshing the tab."); };
+                req.onblocked = async () => { await showAlert("Deletion blocked. Please close other open browser/devices tabs of the app then retry."); };
+            } 
+        }
+        
+        async function resetDefaultColors() {
+            if (await showConfirm("Reset layout colors back to default slate themes?")) {
+                document.getElementById('set-color-primary').value = "#3A697E";
+                document.getElementById('set-color-secondary').value = "#B36FB8";
+                document.getElementById('set-color-bg').value = "#D1DFE6";
+            }
+        }
+
+        async function addSub(wid) { 
+            const i = document.getElementById(`s-${wid}`); 
+            if(!i.value) return; 
+            let d = await dbGet('data', wid) || {}; 
+            if(!d.subjects) d.subjects = []; 
+            d.subjects.push({name: i.value, items: []}); 
+            await dbSet('data', wid, d); 
+            i.value=''; 
+            refreshDashboard(); 
+        }
+        
+        async function addCurrItem(wid, sidx) { 
+            const i = document.getElementById(`i-${wid}-${sidx}`); 
+            if(!i.value) return; 
+            let d = await dbGet('data', wid) || {}; 
+            if(!d.subjects[sidx].items) d.subjects[sidx].items = []; 
+            d.subjects[sidx].items.push(i.value); 
+            await dbSet('data', wid, d); 
+            i.value=''; 
+            refreshDashboard(); 
+        }
+        
+        async function deleteSub(wid, idx) { 
+            if(await showConfirm("Delete this subject inventory completely?")) { 
+                let d = await dbGet('data', wid); 
+                d.subjects.splice(idx, 1); 
+                await dbSet('data', wid, d); 
+                refreshDashboard(); 
+            } 
+        }
+        
+        async function deleteCurrItem(wid, sidx, iidx) { 
+            let d = await dbGet('data', wid); 
+            d.subjects[sidx].items.splice(iidx, 1); 
+            await dbSet('data', wid, d); 
+            refreshDashboard(); 
+        }
+        
+        async function addNestedSub(wid) { 
+            const i = document.getElementById(`s-in-${wid}`); 
+            if(!i.value) return; 
+            let d = await dbGet('data', wid) || {}; 
+            if(!d.subjects) d.subjects = []; 
+            d.subjects.push({name: i.value}); 
+            await dbSet('data', wid, d); 
+            i.value=''; 
+            refreshDashboard(); 
+        }
+        
+        async function addNestedTask(wid, sn, sidx) { 
+            const i = document.getElementById(`t-in-${wid}-${sidx}`); 
+            if(!i.value) return; 
+            let d = await dbGet('data', wid) || {}; 
+            const dk = formatKey(activeDate.getFullYear(), activeDate.getMonth(), activeDate.getDate()); 
+            if(!d[dk]) d[dk] = {}; 
+            if(!d[dk][sn]) d[dk][sn] = []; 
+            d[dk][sn].push({text: i.value, checked: false}); 
+            await dbSet('data', wid, d); 
+            i.value=''; 
+            refreshDashboard(); 
+        }
+        
+        async function addToList(wid) { 
+            const i = document.getElementById(`in-${wid}`); 
+            if(!i.value) return; 
+            const w = widgetList.find(x => x.id === wid); 
+            let d = await dbGet('data', wid) || {}; 
+            const dk = formatKey(activeDate.getFullYear(), activeDate.getMonth(), activeDate.getDate()); 
+            
+            if (w.type === 'checklist-daily') { 
+                if(!d[dk]) d[dk] = []; 
+                d[dk].push({text: i.value, checked: false}); 
+            } else if (w.type === 'checklist-master') { 
+                if(!d.master) d.master = []; 
+                d.master.push(i.value); 
+            } else { 
+                if(!d.items) d.items = []; 
+                d.items.push({text: i.value, checked: false}); 
+            } 
+            await dbSet('data', wid, d); 
+            i.value=''; 
+            refreshDashboard(); 
+        }
+        
+        async function toggleList(wid, idx) { 
+            let d = await dbGet('data', wid); 
+            const w = widgetList.find(x => x.id === wid); 
+            const dk = formatKey(activeDate.getFullYear(), activeDate.getMonth(), activeDate.getDate()); 
+            
+            if (w.type === 'checklist-daily') {
+                d[dk][idx].checked = !d[dk][idx].checked; 
+            } else if (w.type === 'checklist-master') { 
+                if(!d[dk]) d[dk] = []; 
+                const v = d.master[idx]; 
+                d[dk] = d[dk].includes(v) ? d[dk].filter(x => x !== v) : [...d[dk], v]; 
+            } else {
+                d.items[idx].checked = !d.items[idx].checked; 
+            }
+            await dbSet('data', wid, d); 
+            refreshDashboard(); 
+        }
+        
+        async function deleteListItem(wid, idx) { 
+            let d = await dbGet('data', wid) || {}; 
+            const dk = formatKey(activeDate.getFullYear(), activeDate.getMonth(), activeDate.getDate()); 
+            const w = widgetList.find(x => x.id === wid); 
+            if (!w) return;
+            
+            if (w.type === 'checklist-daily') {
+                if (d[dk]) d[dk].splice(idx, 1); 
+            } else if (w.type === 'checklist-master') {
+                if (d.master) d.master.splice(idx, 1); 
+            } else {
+                if (d.items) d.items.splice(idx, 1); 
+            }
+            await dbSet('data', wid, d); 
+            refreshDashboard(); 
+        }
+        
+        async function addLink(wid) { 
+            const n = document.getElementById(`ln-${wid}`), u = document.getElementById(`lu-${wid}`); 
+            if(!n.value || !u.value) return; 
+            
+            let urlVal = u.value.trim();
+            if (!/^https?:\/\//i.test(urlVal)) {
+                urlVal = "https://" + urlVal;
+            }
+            
+            let d = await dbGet('data', wid) || {}; 
+            if(!d.links) d.links = []; 
+            d.links.push({name: n.value, url: urlVal}); 
+            await dbSet('data', wid, d); 
+            refreshDashboard(); 
+        }
+        
+        async function deleteLink(wid, idx) { 
+            let d = await dbGet('data', wid); 
+            d.links.splice(idx, 1); 
+            await dbSet('data', wid, d); 
+            refreshDashboard(); 
+        }
+        
+        async function toggleBook(wid, idx) { 
+            let d = await dbGet('data', wid); 
+            d.books[idx].done = !d.books[idx].done; 
+            await dbSet('data', wid, d); 
+            refreshDashboard(); 
+        }
+        
+        async function addBook(wid) { 
+            const i = document.getElementById(`in-${wid}`); 
+            if(!i.value) return; 
+            let d = await dbGet('data', wid) || {}; 
+            if(!d.books) d.books = []; 
+            d.books.push({text: i.value, done: false}); 
+            await dbSet('data', wid, d); 
+            refreshDashboard(); 
+        }
+        
+        async function deleteBook(wid, idx) { 
+            let d = await dbGet('data', wid); 
+            d.books.splice(idx, 1); 
+            await dbSet('data', wid, d); 
+            refreshDashboard(); 
+        }
+        
+        async function toggleAtt(wid, k) { 
+            let d = await dbGet('data', wid) || {}; 
+            d[k] = !d[k]; 
+            await dbSet('data', wid, d); 
+            refreshDashboard(); 
+        }
+        
+        async function navCal(dir, wid) { 
+            calViewDate.setMonth(calViewDate.getMonth() + dir); 
+            refreshDashboard(); 
+        }
+        
+        async function updateTitle(id, el) { 
+            const w = widgetList.find(x => x.id === id); 
+            if (w) { 
+                w.title = el.innerText; 
+                await dbSet('widgets', 'active_list', widgetList); 
+            } 
+        }
+        
+        async function moveWidget(idx, dir) { 
+            const target = idx + dir; 
+            if (target >= 0 && target < widgetList.length) { 
+                [widgetList[idx], widgetList[target]] = [widgetList[target], widgetList[idx]]; 
+                await dbSet('widgets', 'active_list', widgetList); 
+                await refreshDashboard(true); 
+            } 
+        }
+        
+        async function handleHeaderJump(input) { 
+            if (input.value) { 
+                activeDate = new Date(input.value + "T12:00:00"); 
+                await refreshDashboard(); 
+            } 
+        }
+        
+        async function toggleNestedTask(wid, sn, tidx) { 
+            let d = await dbGet('data', wid); 
+            const dk = formatKey(activeDate.getFullYear(), activeDate.getMonth(), activeDate.getDate()); 
+            d[dk][sn][tidx].checked = !d[dk][sn][tidx].checked; 
+            await dbSet('data', wid, d); 
+            refreshDashboard(); 
+        }
+        
+        async function deleteNestedTask(wid, sn, tidx) {
+            let d = await dbGet('data', wid);
+            const dk = formatKey(activeDate.getFullYear(), activeDate.getMonth(), activeDate.getDate());
+            if (d[dk] && d[dk][sn]) {
+                d[dk][sn].splice(tidx, 1);
+                await dbSet('data', wid, d);
+                refreshDashboard();
+            }
+        }
+        
+        async function saveJournal(wid, val) { 
+            let d = await dbGet('data', wid) || {}; 
+            const dk = formatKey(activeDate.getFullYear(), activeDate.getMonth(), activeDate.getDate()); 
+            d[dk] = val; 
+            await dbSet('data', wid, d); 
+        }
+        
+        async function saveScratchpad(wid, val) { 
+            let d = await dbGet('data', wid) || {}; 
+            d.text = val; 
+            await dbSet('data', wid, d); 
+        }
+        
+        async function deleteNestedSub(wid, idx) { 
+            if(await showConfirm("Delete this subject and all its day tasks completely?")) { 
+                let d = await dbGet('data', wid); 
+                d.subjects.splice(idx, 1); 
+                await dbSet('data', wid, d); 
+                refreshDashboard(); 
+            } 
+        }
+        
+        async function saveMealFour(wid, day, field, val) {
+            let d = await dbGet('data', wid) || {};
+            if (!d[day]) d[day] = { b: '', l: '', d: '', s: '' };
+            d[day][field] = val;
+            await dbSet('data', wid, d);
+        }
+
+        init();
+    </script>
+</body>
+</html>
